@@ -1,6 +1,4 @@
--- [F] Informant Style Hub + Key System + RightShift Toggle
--- Executor: Flow / Krnl / Fluxus / Delta / Wave
-
+-- [F] Informant Hub v4 - Key Bound to Username + Admin
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -11,33 +9,22 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
+-- ===== KEY CONFIG =====
+local MY_USERNAME = "Freddy" -- <-- PROMENI U SVOJ ROBLOX USERNAME
 local ADMIN_KEY = "FREDDY_ADMIN_2026"
 local VALID_KEYS = {
-    ["FREDDY_ADMIN_2026"] = { admin = true, name = "Freddy" },
-    ["USER_KEY_001"] = { admin = false, name = "User1" },
+    [ADMIN_KEY] = { admin = true, name = "Freddy", owner = MY_USERNAME },
 }
 
 local Config = {
-    ESP = true,
-    ESP_Color = Color3.fromRGB(255, 60, 60),
-    ESP_Box = true,
-    ESP_Name = true,
-    ESP_Health = true,
-    ESP_Distance = true,
-    ESP_Rainbow = false,
-    Aimbot = true,
-    Aimbot_Key = Enum.KeyCode.E,
-    Aimbot_FOV = 180,
-    Aimbot_Smoothness = 0.18,
-    Aimbot_HeadOnly = true,
-    Aimbot_WallCheck = false,
-    Rage = false,
-    Rage_Key = Enum.KeyCode.R,
-    Rage_Smoothness = 1,
-    AutoFire = true,
-    AutoFire_Delay = 0.06,
-    AutoReload = true,
-    AutoReload_Delay = 0.1,
+    ESP = true, ESP_Color = Color3.fromRGB(255, 60, 60),
+    ESP_Box = true, ESP_Name = true, ESP_Health = true,
+    ESP_Distance = true, ESP_Rainbow = false,
+    Aimbot = true, Aimbot_Key = Enum.KeyCode.E, Aimbot_FOV = 180,
+    Aimbot_Smoothness = 0.18, Aimbot_HeadOnly = true, Aimbot_WallCheck = false,
+    Rage = false, Rage_Key = Enum.KeyCode.R, Rage_Smoothness = 1,
+    AutoFire = true, AutoFire_Delay = 0.06,
+    AutoReload = true, AutoReload_Delay = 0.1,
 }
 
 local ESP_Cache = {}
@@ -149,8 +136,13 @@ local function showKeyUI()
     input.PlaceholderColor3 = Color3.fromRGB(80, 80, 80)
     input.Font = Enum.Font.Gotham
     input.TextSize = 13
-    input.ClearTextOnFocus = false
+    input.ClearTextOnFocus = true
+    input.Text = ""
     input.Parent = frame
+
+    input.Focused:Connect(function()
+        input.Text = ""
+    end)
 
     local verifyBtn = Instance.new("TextButton")
     verifyBtn.Size = UDim2.new(1, -24, 0, 36)
@@ -176,7 +168,7 @@ local function showKeyUI()
     note.Size = UDim2.new(1, -24, 0, 30)
     note.Position = UDim2.new(0, 12, 0, 170)
     note.BackgroundTransparency = 1
-    note.Text = "Key required. Admin key grants full access."
+    note.Text = "Key is bound to your Roblox username. Admin key grants full access."
     note.TextColor3 = Color3.fromRGB(100, 100, 100)
     note.Font = Enum.Font.Gotham
     note.TextSize = 11
@@ -184,10 +176,16 @@ local function showKeyUI()
 
     verifyBtn.MouseButton1Click:Connect(function()
         local key = input.Text
-        if VALID_KEYS[key] then
+        local entry = VALID_KEYS[key]
+        if entry then
+            if entry.owner and entry.owner ~= LocalPlayer.Name then
+                status.Text = "KEY BOUND TO ANOTHER USER"
+                status.TextColor3 = Color3.fromRGB(255, 60, 60)
+                return
+            end
             KeyVerified = true
-            IsAdmin = VALID_KEYS[key].admin
-            CurrentUser = VALID_KEYS[key].name
+            IsAdmin = entry.admin
+            CurrentUser = entry.name
             status.Text = "OK - " .. CurrentUser .. (IsAdmin and " (ADMIN)" or "")
             status.TextColor3 = Color3.fromRGB(0, 255, 100)
             verifyBtn.BackgroundColor3 = Color3.fromRGB(0, 60, 0)
@@ -377,8 +375,10 @@ local function autoFire()
     local target = RageActive and getTarget(false, true) or getTarget(true, false)
     if target then
         pcall(function()
-            VirtualUser:CaptureController()
-            VirtualUser:ClickButton1(Vector2.new(0, 0))
+            local vim = game:GetService("VirtualInputManager")
+            vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+            task.wait(0.01)
+            vim:SendMouseButtonEvent(0, 0, 0, false, game, 0)
         end)
     end
 end
@@ -546,7 +546,6 @@ local function makeUI()
     return screen
 end
 
--- KEY INPUT
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     if input.KeyCode == Config.Rage_Key and KeyVerified then
