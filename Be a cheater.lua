@@ -1,4 +1,3 @@
--- [F] Informant Hub v5 - Key = "admin" (bound to your username)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -9,8 +8,7 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
--- ===== KEY CONFIG =====
-local MY_USERNAME = "hsgdljahkdgvawlkjhda" -- tvoj Roblox username
+local MY_USERNAME = "hsgdljahkdgvawlkjhda"
 local ADMIN_KEY = "admin"
 local VALID_KEYS = {
     [ADMIN_KEY] = { admin = true, name = "Freddy", owner = MY_USERNAME },
@@ -99,104 +97,6 @@ local function makeToggle(parent, text, getter, setter)
         pcall(function()
             TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = btn.BackgroundColor3}):Play()
         end)
-    end)
-end
-
-local function showKeyUI()
-    local screen = Instance.new("ScreenGui")
-    screen.Name = "[F] Key System"
-    screen.ResetOnSpawn = false
-    screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    safeParent(screen)
-
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(0, 380, 0, 220)
-    frame.Position = UDim2.new(0.5, -190, 0.5, -110)
-    frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
-    frame.BorderSizePixel = 1
-    frame.BorderColor3 = Color3.fromRGB(255, 40, 40)
-    frame.Parent = screen
-
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, 0, 0, 36)
-    title.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-    title.BorderSizePixel = 0
-    title.Text = "KEY SYSTEM"
-    title.TextColor3 = Color3.fromRGB(255, 60, 60)
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 14
-    title.Parent = frame
-
-    local input = Instance.new("TextBox")
-    input.Size = UDim2.new(1, -24, 0, 36)
-    input.Position = UDim2.new(0, 12, 0, 54)
-    input.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-    input.TextColor3 = Color3.fromRGB(255, 255, 255)
-    input.PlaceholderText = "Enter Key..."
-    input.PlaceholderColor3 = Color3.fromRGB(80, 80, 80)
-    input.Font = Enum.Font.Gotham
-    input.TextSize = 13
-    input.ClearTextOnFocus = true
-    input.Text = ""
-    input.Parent = frame
-
-    input.Focused:Connect(function()
-        input.Text = ""
-    end)
-
-    local verifyBtn = Instance.new("TextButton")
-    verifyBtn.Size = UDim2.new(1, -24, 0, 36)
-    verifyBtn.Position = UDim2.new(0, 12, 0, 100)
-    verifyBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
-    verifyBtn.Text = "VERIFY"
-    verifyBtn.TextColor3 = Color3.fromRGB(255, 60, 60)
-    verifyBtn.Font = Enum.Font.GothamBold
-    verifyBtn.TextSize = 13
-    verifyBtn.Parent = frame
-
-    local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -24, 0, 20)
-    status.Position = UDim2.new(0, 12, 0, 144)
-    status.BackgroundTransparency = 1
-    status.Text = ""
-    status.TextColor3 = Color3.fromRGB(255, 255, 255)
-    status.Font = Enum.Font.Gotham
-    status.TextSize = 12
-    status.Parent = frame
-
-    local note = Instance.new("TextLabel")
-    note.Size = UDim2.new(1, -24, 0, 30)
-    note.Position = UDim2.new(0, 12, 0, 170)
-    note.BackgroundTransparency = 1
-    note.Text = "Key is bound to your Roblox username."
-    note.TextColor3 = Color3.fromRGB(100, 100, 100)
-    note.Font = Enum.Font.Gotham
-    note.TextSize = 11
-    note.Parent = frame
-
-    verifyBtn.MouseButton1Click:Connect(function()
-        local key = input.Text
-        local entry = VALID_KEYS[key]
-        if entry then
-            if entry.owner and entry.owner ~= LocalPlayer.Name then
-                status.Text = "KEY BOUND TO ANOTHER USER"
-                status.TextColor3 = Color3.fromRGB(255, 60, 60)
-                return
-            end
-            KeyVerified = true
-            IsAdmin = entry.admin
-            CurrentUser = entry.name
-            status.Text = "OK - " .. CurrentUser .. (IsAdmin and " (ADMIN)" or "")
-            status.TextColor3 = Color3.fromRGB(0, 255, 100)
-            verifyBtn.BackgroundColor3 = Color3.fromRGB(0, 60, 0)
-            verifyBtn.TextColor3 = Color3.fromRGB(0, 255, 100)
-            task.wait(0.6)
-            screen:Destroy()
-            MainScreen = makeUI()
-        else
-            status.Text = "INVALID KEY"
-            status.TextColor3 = Color3.fromRGB(255, 60, 60)
-        end
     end)
 end
 
@@ -544,6 +444,104 @@ local function makeUI()
     end)
 
     return screen
+end
+
+local function showKeyUI()
+    local screen = Instance.new("ScreenGui")
+    screen.Name = "[F] Key System"
+    screen.ResetOnSpawn = false
+    screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    safeParent(screen)
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 380, 0, 220)
+    frame.Position = UDim2.new(0.5, -190, 0.5, -110)
+    frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    frame.BorderSizePixel = 1
+    frame.BorderColor3 = Color3.fromRGB(255, 40, 40)
+    frame.Parent = screen
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 36)
+    title.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    title.BorderSizePixel = 0
+    title.Text = "KEY SYSTEM"
+    title.TextColor3 = Color3.fromRGB(255, 60, 60)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 14
+    title.Parent = frame
+
+    local input = Instance.new("TextBox")
+    input.Size = UDim2.new(1, -24, 0, 36)
+    input.Position = UDim2.new(0, 12, 0, 54)
+    input.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    input.TextColor3 = Color3.fromRGB(255, 255, 255)
+    input.PlaceholderText = "Enter Key..."
+    input.PlaceholderColor3 = Color3.fromRGB(80, 80, 80)
+    input.Font = Enum.Font.Gotham
+    input.TextSize = 13
+    input.ClearTextOnFocus = true
+    input.Text = ""
+    input.Parent = frame
+
+    input.Focused:Connect(function()
+        input.Text = ""
+    end)
+
+    local verifyBtn = Instance.new("TextButton")
+    verifyBtn.Size = UDim2.new(1, -24, 0, 36)
+    verifyBtn.Position = UDim2.new(0, 12, 0, 100)
+    verifyBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    verifyBtn.Text = "VERIFY"
+    verifyBtn.TextColor3 = Color3.fromRGB(255, 60, 60)
+    verifyBtn.Font = Enum.Font.GothamBold
+    verifyBtn.TextSize = 13
+    verifyBtn.Parent = frame
+
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -24, 0, 20)
+    status.Position = UDim2.new(0, 12, 0, 144)
+    status.BackgroundTransparency = 1
+    status.Text = ""
+    status.TextColor3 = Color3.fromRGB(255, 255, 255)
+    status.Font = Enum.Font.Gotham
+    status.TextSize = 12
+    status.Parent = frame
+
+    local note = Instance.new("TextLabel")
+    note.Size = UDim2.new(1, -24, 0, 30)
+    note.Position = UDim2.new(0, 12, 0, 170)
+    note.BackgroundTransparency = 1
+    note.Text = "Key is bound to your Roblox username."
+    note.TextColor3 = Color3.fromRGB(100, 100, 100)
+    note.Font = Enum.Font.Gotham
+    note.TextSize = 11
+    note.Parent = frame
+
+    verifyBtn.MouseButton1Click:Connect(function()
+        local key = input.Text
+        local entry = VALID_KEYS[key]
+        if entry then
+            if entry.owner and entry.owner ~= LocalPlayer.Name then
+                status.Text = "KEY BOUND TO ANOTHER USER"
+                status.TextColor3 = Color3.fromRGB(255, 60, 60)
+                return
+            end
+            KeyVerified = true
+            IsAdmin = entry.admin
+            CurrentUser = entry.name
+            status.Text = "OK - " .. CurrentUser .. (IsAdmin and " (ADMIN)" or "")
+            status.TextColor3 = Color3.fromRGB(0, 255, 100)
+            verifyBtn.BackgroundColor3 = Color3.fromRGB(0, 60, 0)
+            verifyBtn.TextColor3 = Color3.fromRGB(0, 255, 100)
+            task.wait(0.6)
+            screen:Destroy()
+            MainScreen = makeUI()
+        else
+            status.Text = "INVALID KEY"
+            status.TextColor3 = Color3.fromRGB(255, 60, 60)
+        end
+    end)
 end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
