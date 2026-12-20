@@ -1,4 +1,4 @@
--- [F] Informant Hub v4 - Key Bound to Username + Admin
+-- [F] Informant Hub v5 - Key = "admin" (bound to your username)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -10,8 +10,8 @@ local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
 -- ===== KEY CONFIG =====
-local MY_USERNAME = "Freddy" -- <-- PROMENI U SVOJ ROBLOX USERNAME
-local ADMIN_KEY = "FREDDY_ADMIN_2026"
+local MY_USERNAME = "hsgdljahkdgvawlkjhda" -- tvoj Roblox username
+local ADMIN_KEY = "admin"
 local VALID_KEYS = {
     [ADMIN_KEY] = { admin = true, name = "Freddy", owner = MY_USERNAME },
 }
@@ -168,7 +168,7 @@ local function showKeyUI()
     note.Size = UDim2.new(1, -24, 0, 30)
     note.Position = UDim2.new(0, 12, 0, 170)
     note.BackgroundTransparency = 1
-    note.Text = "Key is bound to your Roblox username. Admin key grants full access."
+    note.Text = "Key is bound to your Roblox username."
     note.TextColor3 = Color3.fromRGB(100, 100, 100)
     note.Font = Enum.Font.Gotham
     note.TextSize = 11
