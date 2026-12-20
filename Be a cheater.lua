@@ -1,4 +1,4 @@
--- [F] Informant Style Hub + Key System
+-- [F] Informant Style Hub + Key System + RightShift Toggle
 -- Executor: Flow / Krnl / Fluxus / Delta / Wave
 
 local Players = game:GetService("Players")
@@ -7,12 +7,10 @@ local Workspace = game:GetService("Workspace")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local CoreGui = game:GetService("CoreGui")
-local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
--- KONFIGURACIJA KEY SISTEMA
 local ADMIN_KEY = "FREDDY_ADMIN_2026"
 local VALID_KEYS = {
     ["FREDDY_ADMIN_2026"] = { admin = true, name = "Freddy" },
@@ -47,8 +45,9 @@ local RageActive = false
 local KeyVerified = false
 local IsAdmin = false
 local CurrentUser = ""
+local MainScreen = nil
+local UI_Visible = true
 
--- Helpers
 local function getChar(plr) return plr.Character end
 local function getRoot(plr)
     local c = getChar(plr); if not c then return nil end
@@ -66,29 +65,70 @@ local function isAlive(plr)
     local h = getHum(plr); return h and h.Health > 0
 end
 
--- KEY SYSTEM UI
+local function safeParent(gui)
+    local ok, p = pcall(function()
+        if gethui then return gethui() end
+        if CoreGui then return CoreGui end
+        return LocalPlayer:WaitForChild("PlayerGui")
+    end)
+    gui.Parent = ok and p or LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function makeToggle(parent, text, getter, setter)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 24)
+    row.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
+    row.BorderSizePixel = 0
+    row.Parent = parent
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -60, 1, 0)
+    lbl.Position = UDim2.new(0, 8, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(230, 230, 230)
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextSize = 12
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = row
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 44, 0, 18)
+    btn.Position = UDim2.new(1, -52, 0.5, -9)
+    btn.BackgroundColor3 = getter() and Color3.fromRGB(60, 0, 0) or Color3.fromRGB(25, 25, 25)
+    btn.Text = getter() and "ON" or "OFF"
+    btn.TextColor3 = getter() and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(150, 150, 150)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 10
+    btn.AutoButtonColor = false
+    btn.Parent = row
+
+    btn.MouseButton1Click:Connect(function()
+        local v = not getter()
+        setter(v)
+        btn.Text = v and "ON" or "OFF"
+        btn.BackgroundColor3 = v and Color3.fromRGB(60, 0, 0) or Color3.fromRGB(25, 25, 25)
+        btn.TextColor3 = v and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(150, 150, 150)
+        pcall(function()
+            TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = btn.BackgroundColor3}):Play()
+        end)
+    end)
+end
+
 local function showKeyUI()
     local screen = Instance.new("ScreenGui")
     screen.Name = "[F] Key System"
     screen.ResetOnSpawn = false
     screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    if gethui then screen.Parent = gethui()
-    elseif CoreGui then screen.Parent = CoreGui
-    else screen.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+    safeParent(screen)
 
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(0, 380, 0, 220)
     frame.Position = UDim2.new(0.5, -190, 0.5, -110)
     frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
-    frame.BorderSizePixel = 0
+    frame.BorderSizePixel = 1
+    frame.BorderColor3 = Color3.fromRGB(255, 40, 40)
     frame.Parent = screen
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 4)
-    corner.Parent = frame
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(255, 40, 40)
-    stroke.Thickness = 1
-    stroke.Parent = frame
 
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, 0, 0, 36)
@@ -111,9 +151,6 @@ local function showKeyUI()
     input.TextSize = 13
     input.ClearTextOnFocus = false
     input.Parent = frame
-    local inputCorner = Instance.new("UICorner")
-    inputCorner.CornerRadius = UDim.new(0, 3)
-    inputCorner.Parent = input
 
     local verifyBtn = Instance.new("TextButton")
     verifyBtn.Size = UDim2.new(1, -24, 0, 36)
@@ -124,9 +161,6 @@ local function showKeyUI()
     verifyBtn.Font = Enum.Font.GothamBold
     verifyBtn.TextSize = 13
     verifyBtn.Parent = frame
-    local btnCorner = Instance.new("UICorner")
-    btnCorner.CornerRadius = UDim.new(0, 3)
-    btnCorner.Parent = verifyBtn
 
     local status = Instance.new("TextLabel")
     status.Size = UDim2.new(1, -24, 0, 20)
@@ -160,21 +194,14 @@ local function showKeyUI()
             verifyBtn.TextColor3 = Color3.fromRGB(0, 255, 100)
             task.wait(0.6)
             screen:Destroy()
-            makeUI()
+            MainScreen = makeUI()
         else
             status.Text = "INVALID KEY"
             status.TextColor3 = Color3.fromRGB(255, 60, 60)
         end
     end)
-
-    -- Animation
-    frame.Size = UDim2.new(0, 0, 0, 0)
-    TweenService:Create(frame, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-        Size = UDim2.new(0, 380, 0, 220),
-    }):Play()
 end
 
--- ESP
 local function createESP(plr)
     if plr == LocalPlayer or ESP_Cache[plr] then return end
     local box = Instance.new("BoxHandleAdornment")
@@ -279,7 +306,6 @@ local function updateESP()
             if hum and Config.ESP_Health then
                 local pct = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
                 data.healthFill.Size = UDim2.new(pct, 0, 1, 0)
-                data.healthFill.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
             end
             if root and myRoot and Config.ESP_Distance then
                 local dist = (root.Position - myRoot.Position).Magnitude
@@ -289,7 +315,6 @@ local function updateESP()
     end
 end
 
--- Aimbot helpers
 local function hasLineOfSight(plr)
     if not Config.Aimbot_WallCheck then return true end
     local head = getHead(plr)
@@ -370,26 +395,14 @@ local function autoReload()
     end
 end
 
--- RAGE KEY
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed or not KeyVerified then return end
-    if input.KeyCode == Config.Rage_Key then
-        RageActive = not RageActive
-    end
-end)
-
--- MAIN UI (Informant style)
 local function makeUI()
     local screen = Instance.new("ScreenGui")
     screen.Name = "[F] Informant Hub"
     screen.ResetOnSpawn = false
     screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    if gethui then screen.Parent = gethui()
-    elseif CoreGui then screen.Parent = CoreGui
-    else screen.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+    safeParent(screen)
 
     local main = Instance.new("Frame")
-    main.Name = "Main"
     main.Size = UDim2.new(0, 520, 0, 560)
     main.Position = UDim2.new(0.5, -260, 0.5, -280)
     main.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
@@ -425,7 +438,6 @@ local function makeUI()
     closeBtn.AutoButtonColor = false
     closeBtn.Parent = top
 
-    -- TABS
     local tabBar = Instance.new("Frame")
     tabBar.Size = UDim2.new(1, 0, 0, 30)
     tabBar.Position = UDim2.new(0, 0, 0, 26)
@@ -453,7 +465,6 @@ local function makeUI()
     tabSettings.TextSize = 12
     tabSettings.Parent = tabBar
 
-    -- CONTENT
     local content = Instance.new("ScrollingFrame")
     content.Size = UDim2.new(1, -20, 1, -100)
     content.Position = UDim2.new(0, 10, 0, 60)
@@ -486,70 +497,28 @@ local function makeUI()
         l.Parent = s
     end
 
-    local function makeToggle(text, getter, setter)
-        local row = Instance.new("Frame")
-        row.Size = UDim2.new(1, 0, 0, 24)
-        row.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
-        row.BorderSizePixel = 0
-        row.Parent = content
-
-        local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(1, -60, 1, 0)
-        lbl.Position = UDim2.new(0, 8, 0, 0)
-        lbl.BackgroundTransparency = 1
-        lbl.Text = text
-        lbl.TextColor3 = Color3.fromRGB(230, 230, 230)
-        lbl.Font = Enum.Font.Gotham
-        lbl.TextSize = 12
-        lbl.TextXAlignment = Enum.TextXAlignment.Left
-        lbl.Parent = row
-
-        local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(0, 44, 0, 18)
-        btn.Position = UDim2.new(1, -52, 0.5, -9)
-        btn.BackgroundColor3 = getter() and Color3.fromRGB(60, 0, 0) or Color3.fromRGB(25, 25, 25)
-        btn.Text = getter() and "ON" or "OFF"
-        btn.TextColor3 = getter() and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(150, 150, 150)
-        btn.Font = Enum.Font.GothamBold
-        btn.TextSize = 10
-        btn.AutoButtonColor = false
-        btn.Parent = row
-
-        btn.MouseButton1Click:Connect(function()
-            local v = not getter()
-            setter(v)
-            btn.Text = v and "ON" or "OFF"
-            btn.BackgroundColor3 = v and Color3.fromRGB(60, 0, 0) or Color3.fromRGB(25, 25, 25)
-            btn.TextColor3 = v and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(150, 150, 150)
-            TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = btn.BackgroundColor3}):Play()
-        end)
-    end
-
     makeSection("ESP")
-    makeToggle("ESP", function() return Config.ESP end, function(v) Config.ESP = v end)
-    makeToggle("ESP Box", function() return Config.ESP_Box end, function(v) Config.ESP_Box = v end)
-    makeToggle("ESP Name", function() return Config.ESP_Name end, function(v) Config.ESP_Name = v end)
-    makeToggle("ESP Health", function() return Config.ESP_Health end, function(v) Config.ESP_Health = v end)
-    makeToggle("ESP Distance", function() return Config.ESP_Distance end, function(v) Config.ESP_Distance = v end)
-    makeToggle("ESP Rainbow", function() return Config.ESP_Rainbow end, function(v) Config.ESP_Rainbow = v end)
+    makeToggle(content, "ESP", function() return Config.ESP end, function(v) Config.ESP = v end)
+    makeToggle(content, "ESP Box", function() return Config.ESP_Box end, function(v) Config.ESP_Box = v end)
+    makeToggle(content, "ESP Name", function() return Config.ESP_Name end, function(v) Config.ESP_Name = v end)
+    makeToggle(content, "ESP Health", function() return Config.ESP_Health end, function(v) Config.ESP_Health = v end)
+    makeToggle(content, "ESP Distance", function() return Config.ESP_Distance end, function(v) Config.ESP_Distance = v end)
+    makeToggle(content, "ESP Rainbow", function() return Config.ESP_Rainbow end, function(v) Config.ESP_Rainbow = v end)
 
     makeSection("AIMBOT")
-    makeToggle("Aimbot (Hold E)", function() return Config.Aimbot end, function(v) Config.Aimbot = v end)
-    makeToggle("Head Only", function() return Config.Aimbot_HeadOnly end, function(v) Config.Aimbot_HeadOnly = v end)
-    makeToggle("WallCheck (Off = kroz zid)", function() return Config.Aimbot_WallCheck end, function(v) Config.Aimbot_WallCheck = v end)
+    makeToggle(content, "Aimbot (Hold E)", function() return Config.Aimbot end, function(v) Config.Aimbot = v end)
+    makeToggle(content, "Head Only", function() return Config.Aimbot_HeadOnly end, function(v) Config.Aimbot_HeadOnly = v end)
+    makeToggle(content, "WallCheck (Off = kroz zid)", function() return Config.Aimbot_WallCheck end, function(v) Config.Aimbot_WallCheck = v end)
 
     makeSection("RAGE")
-    makeToggle("RAGE (Toggle R)", function() return RageActive end, function(v) RageActive = v end)
-    makeToggle("Auto Fire", function() return Config.AutoFire end, function(v) Config.AutoFire = v end)
-    makeToggle("Auto Reload", function() return Config.AutoReload end, function(v) Config.AutoReload = v end)
+    makeToggle(content, "RAGE (Toggle R)", function() return RageActive end, function(v) RageActive = v end)
+    makeToggle(content, "Auto Fire", function() return Config.AutoFire end, function(v) Config.AutoFire = v end)
+    makeToggle(content, "Auto Reload", function() return Config.AutoReload end, function(v) Config.AutoReload = v end)
 
-    -- Dragging
     local dragging, dragStart, startPos
     top.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-            dragStart = input.Position
-            startPos = main.Position
+            dragging = true; dragStart = input.Position; startPos = main.Position
         end
     end)
     top.InputEnded:Connect(function(input)
@@ -562,26 +531,39 @@ local function makeUI()
         end
     end)
 
-    closeBtn.MouseButton1Click:Connect(function() screen:Destroy() end)
+    closeBtn.MouseButton1Click:Connect(function()
+        UI_Visible = false
+        screen.Enabled = false
+    end)
 
     main.Size = UDim2.new(0, 0, 0, 0)
-    TweenService:Create(main, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-        Size = UDim2.new(0, 520, 0, 560),
-    }):Play()
+    pcall(function()
+        TweenService:Create(main, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 520, 0, 560),
+        }):Play()
+    end)
+
+    return screen
 end
 
--- INIT
+-- KEY INPUT
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Config.Rage_Key and KeyVerified then
+        RageActive = not RageActive
+    end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        if MainScreen then
+            UI_Visible = not UI_Visible
+            MainScreen.Enabled = UI_Visible
+        end
+    end
+end)
+
 showKeyUI()
 
--- Da se ESP ne pravi dok nije unet kljuc
-local function onKeyVerified(callback)
-    task.spawn(function()
-        while not KeyVerified do task.wait(0.1) end
-        callback()
-    end)
-end
-
-onKeyVerified(function()
+task.spawn(function()
+    while not KeyVerified do task.wait(0.1) end
     for _, plr in ipairs(Players:GetPlayers()) do createESP(plr) end
     Players.PlayerAdded:Connect(createESP)
     Players.PlayerRemoving:Connect(function(plr)
@@ -596,14 +578,10 @@ onKeyVerified(function()
         aimStep()
     end)
     task.spawn(function()
-        while task.wait(Config.AutoFire_Delay) do
-            autoFire()
-        end
+        while task.wait(Config.AutoFire_Delay) do autoFire() end
     end)
     task.spawn(function()
-        while task.wait(Config.AutoReload_Delay) do
-            autoReload()
-        end
+        while task.wait(Config.AutoReload_Delay) do autoReload() end
     end)
     print("[F] Informant Hub loaded. User: " .. CurrentUser .. (IsAdmin and " (ADMIN)" or ""))
 end)
